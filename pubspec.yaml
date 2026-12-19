@@ -1,0 +1,26 @@
+name: tyrios_workspace
+publish_to: none
+environment:
+  sdk: ^3.14.2
+
+workspace:
+  - apps/field_sales
+  - packages/core_network
+  - packages/core_storage
+  - packages/feature_leads
+
+dev_dependencies:
+  melos: ^8.11.1
+
+melos:
+  scripts:
+    lint:
+      description: Analyze every package
+      exec:
+        command: flutter analyze --fatal-infos
+    unit:
+      description: Run tests in packages that have a test/ folder
+      packageFilters:
+        dirExists: test
+      exec:
+        command: flutter test
