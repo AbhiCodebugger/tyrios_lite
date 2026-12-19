@@ -9,6 +9,7 @@ workspace:
   - packages/core_storage
   - packages/feature_leads
   - packages/core_common
+  - packages/mock_api
 
 dev_dependencies:
   melos: ^8.11.1
