@@ -10,8 +10,11 @@ environment:
 resolution: workspace
 
 dependencies:
+  equatable: ^2.1.0
   flutter:
     sdk: flutter
+  fpdart: ^1.2.0
+  core_common: any
 
 dev_dependencies:
   flutter_test:
