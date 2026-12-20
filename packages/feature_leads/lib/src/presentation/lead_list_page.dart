@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:feature_leads/feature_leads.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:core_common/core_common.dart';
 
 class LeadListPage extends StatefulWidget {
-  const new({super.key, this.appBarActions = const []});
+  const new({super.key, required this.session, this.appBarActions = const []});
 
   final List<Widget> appBarActions;
+  final UserSession session;
 
   @override
   State<LeadListPage> createState() => _LeadListPageState();
@@ -21,6 +23,17 @@ class _LeadListPageState extends State<LeadListPage> {
   void initState() {
     super.initState();
     _scroll.addListener(_onScroll);
+  }
+
+  Future<void> _openForm({Lead? lead}) async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => LeadFormPage(session: widget.session, lead: lead),
+      ),
+    );
+    if (saved == true && mounted) {
+      context.read<LeadListBloc>().add(const LeadListRefreshed());
+    }
   }
 
   void _onScroll() {
@@ -80,10 +93,19 @@ class _LeadListPageState extends State<LeadListPage> {
               ),
             ),
             Expanded(
-              child: _LeadListBody(scroll: _scroll, onRefresh: _refresh),
+              child: _LeadListBody(
+                scroll: _scroll,
+                onRefresh: _refresh,
+                onLeadSelected: (lead) => _openForm(lead: lead),
+              ),
             ),
           ],
         ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'New lead',
+        onPressed: _openForm,
+        child: const Icon(Icons.add),
       ),
     );
   }
@@ -133,10 +155,15 @@ class _ConnectionBanner extends StatelessWidget {
 }
 
 class _LeadListBody extends StatelessWidget {
-  const _LeadListBody({required this.scroll, required this.onRefresh});
+  const _LeadListBody({
+    required this.scroll,
+    required this.onRefresh,
+    required this.onLeadSelected,
+  });
 
   final ScrollController scroll;
   final Future<void> Function() onRefresh;
+  final void Function(Lead) onLeadSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -185,7 +212,10 @@ class _LeadListBody extends StatelessWidget {
             itemCount: state.items.length + (hasFooter ? 1 : 0),
             itemBuilder: (context, index) {
               if (index < state.items.length) {
-                return _LeadTile(lead: state.items[index]);
+                return _LeadTile(
+                  lead: state.items[index],
+                  onTap: () => onLeadSelected(state.items[index]),
+                );
               }
               if (state.isLoadingMore) {
                 return const Padding(
@@ -214,9 +244,10 @@ class _LeadListBody extends StatelessWidget {
 }
 
 class _LeadTile extends StatelessWidget {
-  const _LeadTile({required this.lead});
+  const _LeadTile({required this.lead, required this.onTap});
 
   final Lead lead;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {

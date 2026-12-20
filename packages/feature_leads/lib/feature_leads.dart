@@ -15,3 +15,6 @@ export 'src/data/lead_sync_service.dart';
 export 'src/data/pending_operation_queue.dart';
 export 'src/data/sync_event.dart';
 export 'src/data/sync_trigger.dart';
+export 'src/presentation/lead_form_cubit.dart';
+export 'src/presentation/lead_form_page.dart';
+export 'src/presentation/lead_form_state.dart';

@@ -105,38 +105,42 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<AuthCubit>(
-      create: (_) => AuthCubit(
-        authRepository: authRepository,
-        sessionExpired: sessionExpired,
-      )..start(),
-      child: MaterialApp(
-        title: 'TYRIOS Field Sales',
-        theme: ThemeData(useMaterial3: true),
-        home: BlocBuilder<AuthCubit, AuthState>(
-          builder: (context, state) => switch (state) {
-            AuthInitial() => const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            ),
-            AuthSuccess(:final session) => BlocProvider(
-              key: ValueKey(session.email),
-              create: (_) => LeadListBloc(
-                repository: leadRepository,
-                connectivity: devNetwork,
-              )..add(const LeadListStarted()),
-              child: LeadListPage(
-                appBarActions: [
-                  DevOfflineToggle(network: devNetwork),
-                  IconButton(
-                    tooltip: 'Log Out',
-                    icon: const Icon(Icons.logout),
-                    onPressed: () => context.read<AuthCubit>().logout(),
-                  ),
-                ],
+    return RepositoryProvider<LeadRepository>.value(
+      value: leadRepository,
+      child: BlocProvider(
+        create: (_) => AuthCubit(
+          authRepository: authRepository,
+          sessionExpired: sessionExpired,
+        )..start(),
+        child: MaterialApp(
+          title: 'TYRIOS Field Sales',
+          theme: ThemeData(useMaterial3: true),
+          home: BlocBuilder<AuthCubit, AuthState>(
+            builder: (context, state) => switch (state) {
+              AuthInitial() => const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
               ),
-            ),
-            AuthLoading() || UnAuthenticated() => const LoginPage(),
-          },
+              AuthSuccess(:final session) => BlocProvider(
+                key: ValueKey(session.email),
+                create: (_) => LeadListBloc(
+                  repository: leadRepository,
+                  connectivity: devNetwork,
+                )..add(const LeadListStarted()),
+                child: LeadListPage(
+                  session: session,
+                  appBarActions: [
+                    DevOfflineToggle(network: devNetwork),
+                    IconButton(
+                      tooltip: 'Log Out',
+                      icon: const Icon(Icons.logout),
+                      onPressed: () => context.read<AuthCubit>().logout(),
+                    ),
+                  ],
+                ),
+              ),
+              AuthLoading() || UnAuthenticated() => const LoginPage(),
+            },
+          ),
         ),
       ),
     );
