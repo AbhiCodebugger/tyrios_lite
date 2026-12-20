@@ -47,7 +47,6 @@ class PendingOperationQueue {
   Future<void> removeForLead(String leadId) =>
       _box.deleteAll(all().where((o) => o.lead.id == leadId).map((o) => o.id));
 
-  /// After a success the server has a newer version: update the queued edits.
   Future<void> rebase(String leadId, int version) async {
     for (final op in all().where((o) => o.lead.id == leadId)) {
       await _put(op.withLead(op.lead.copyWith(version: version)));

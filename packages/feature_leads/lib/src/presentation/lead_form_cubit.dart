@@ -16,7 +16,6 @@ class LeadFormCubit extends Cubit<LeadFormState> {
     String Function()? newId,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now,
-       // Generated once, when the form opens: retries re-send the same id.
        _createId = (newId ?? () => const Uuid().v4())(),
        super(const LeadFormState());
 
@@ -25,12 +24,10 @@ class LeadFormCubit extends Cubit<LeadFormState> {
   final DateTime Function() _clock;
   final String _createId;
 
-  /// The lead being edited, or null when creating.
   final Lead? initial;
 
   bool get isEdit => initial != null;
 
-  /// Reps never see Won/Lost, unless the lead already has that status.
   List<LeadStatus> get allowedStatuses => LeadStatus.values
       .where(
         (s) =>

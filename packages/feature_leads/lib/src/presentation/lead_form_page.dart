@@ -9,7 +9,6 @@ import '../domain/validators/lead_validators.dart';
 import 'lead_form_cubit.dart';
 import 'lead_form_state.dart';
 
-/// Pops with `true` when the lead was saved.
 class LeadFormPage extends StatelessWidget {
   const LeadFormPage({super.key, required this.session, this.lead});
 

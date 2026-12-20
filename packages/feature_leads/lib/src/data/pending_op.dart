@@ -8,10 +8,9 @@ enum PendingOpType { create, update }
 class PendingOp extends Equatable {
   const PendingOp({required this.id, required this.type, required this.lead});
 
-  /// Sortable: timestamp + counter. It is also the Hive key.
   final String id;
   final PendingOpType type;
-  final Lead lead; // full lead; for updates, lead.version is the base version
+  final Lead lead;
 
   PendingOp withLead(Lead lead) => PendingOp(id: id, type: type, lead: lead);
 

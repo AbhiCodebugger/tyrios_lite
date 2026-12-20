@@ -4,9 +4,6 @@ import 'package:core_common/core_common.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mock_api/mock_api.dart';
 
-/// Dev-only. Combines the real connectivity with a manual "simulate offline"
-/// switch, and makes the in-app mock server behave the same way. It is also
-/// the ConnectivityMonitor the app gives to the lead list.
 class DevNetwork extends ChangeNotifier implements ConnectivityMonitor {
   DevNetwork({required this.adapter, required ConnectivityMonitor real}) {
     _realSub = real.onStatusChange.listen((online) {

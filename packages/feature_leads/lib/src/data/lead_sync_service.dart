@@ -24,8 +24,6 @@ class LeadSyncService {
   bool _rerun = false;
   Future<void>? _current;
 
-  /// Safe to call from anywhere, any number of times. Only one run happens at a
-  /// time. A call during a run asks for one more pass, so nothing is missed.
   Future<void> sync() {
     if (_running) {
       _rerun = true;
@@ -42,7 +40,7 @@ class LeadSyncService {
         await _drain();
       } while (_rerun);
     } finally {
-      _running = false; // no await between the loop check and this line
+      _running = false;
     }
   }
 
@@ -55,7 +53,6 @@ class LeadSyncService {
     }
   }
 
-  /// Returns false to stop the run (transient failure: keep order, retry later).
   Future<bool> _process(PendingOp op) async {
     try {
       final result = await apiCall(
@@ -78,7 +75,6 @@ class LeadSyncService {
     await _queue.rebase(saved.id, saved.version);
 
     if (_queue.hasPendingFor(saved.id)) {
-      // Newer local edits are still waiting: keep them, only adopt the version.
       final local = _local.get(saved.id) ?? saved;
       await _local.upsert(local.copyWith(version: saved.version));
     } else {
@@ -92,7 +88,7 @@ class LeadSyncService {
         failure is ValidationFailure ||
         failure is ForbiddenFailure ||
         failure is NotFoundFailure;
-    if (!permanent) return false; // network / 5xx / session: try again later
+    if (!permanent) return false;
 
     await _queue.removeForLead(op.lead.id);
     if (op.type == PendingOpType.create) await _local.remove(op.lead.id);
@@ -101,7 +97,7 @@ class LeadSyncService {
   }
 
   Future<void> _onConflict(PendingOp op, Lead? current) async {
-    await _queue.removeForLead(op.lead.id); // server wins: drop our edits
+    await _queue.removeForLead(op.lead.id);
     if (current != null) await _local.upsert(current);
     _events.add(SyncConflict(op.lead.id));
   }

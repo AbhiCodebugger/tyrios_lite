@@ -1,7 +1,6 @@
 import 'package:core_common/core_common.dart';
 import 'package:core_network/core_network.dart';
 import 'package:core_storage/core_storage.dart';
-import 'package:dio/dio.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_leads/feature_leads.dart';
 import 'package:field_sales/config/app_config.dart';
@@ -20,8 +19,6 @@ Future<void> bootstrap(AppConfig config) async {
   final pendingBox = await localDb.openBox<String>('pending_ops');
   final tokenStore = SecureTokenStore();
   final sessionEvents = SessionEvents();
-
-  // Step 8 (flavours) will choose the base URL and adapter per flavour.
   final mockAdapter = MockApiAdapter();
   final devNetwork = DevNetwork(
     adapter: mockAdapter,
@@ -57,10 +54,8 @@ Future<void> bootstrap(AppConfig config) async {
     session: TokenSessionProvider(tokenStore),
   );
 
-  // Sync at start and whenever the network comes back.
   SyncTrigger(connectivity: devNetwork, sync: syncService.sync).start();
 
-  // Tell the user when a sync ended in a conflict or a rejection.
   final messengerKey = GlobalKey<ScaffoldMessengerState>();
   syncService.events.listen((event) {
     final text = switch (event) {

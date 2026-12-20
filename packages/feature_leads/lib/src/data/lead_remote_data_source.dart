@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:feature_leads/feature_leads.dart';
 import 'package:feature_leads/src/data/lead_json.dart';
 
-/// Thrown by update() on HTTP 409. [current] is the server's version, if sent.
 class LeadConflict implements Exception {
   const LeadConflict(this.current);
   final Lead? current;
@@ -41,7 +40,7 @@ class LeadRemoteDataSourceImpl implements LeadRemoteDataSource {
     final res = await _dio.post<Map<String, dynamic>>(
       '/leads',
       data: {
-        'id': lead.id, // client-generated UUID = idempotency key
+        'id': lead.id,
         'name': lead.name,
         'company': lead.company,
         'phone': lead.phone,

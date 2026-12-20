@@ -12,8 +12,8 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
 
-  final _email = TextEditingController(text: 'rep1@tyrios.test');
-  final _password = TextEditingController(text: 'Pass@123');
+  final _email = TextEditingController();
+  final _password = TextEditingController();
   bool _obscure = true;
 
   @override

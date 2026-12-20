@@ -33,15 +33,11 @@ class LeadRepositoryImpl implements LeadRepository {
   final LeadPermissionPolicy _policy;
   final int pageSize;
 
-  // ------------------------------------------------------------------ read
-
   @override
   Future<Either<Failure, LeadPage>> getLeads({
     required int page,
     String? query,
   }) async {
-    // Push our own changes first, so the server list already contains them.
-    // Instant when the queue is empty, quick when offline.
     if (page == 1) await _sync.sync();
 
     final result = await apiCall(
@@ -51,7 +47,6 @@ class LeadRepositoryImpl implements LeadRepository {
     return result.fold<Future<Either<Failure, LeadPage>>>(
       (failure) async => _fallbackToCache(failure, page, query),
       (remotePage) async {
-        // Never overwrite a lead that has unsynced local changes.
         final pending = _queue.leadIds;
         await _local.upsertAll(
           remotePage.items.where((l) => !pending.contains(l.id)),
@@ -61,8 +56,6 @@ class LeadRepositoryImpl implements LeadRepository {
     );
   }
 
-  /// Show local versions of pending leads, and pending creates the server
-  /// does not know yet.
   LeadPage _withPending(LeadPage page, String? query) {
     final pending = _queue.leadIds;
     if (pending.isEmpty) return page;
@@ -103,8 +96,6 @@ class LeadRepositoryImpl implements LeadRepository {
     );
   }
 
-  // ----------------------------------------------------------------- write
-
   @override
   Future<Either<Failure, Lead>> createLead(Lead lead) async {
     final denied = await _checkPermission(to: lead.status, from: null);
@@ -132,7 +123,6 @@ class LeadRepositoryImpl implements LeadRepository {
     return Right<Failure, Lead>(edited);
   }
 
-  /// F4 enforced in the data layer, whatever the UI shows.
   Future<Failure?> _checkPermission({
     required LeadStatus to,
     required LeadStatus? from,

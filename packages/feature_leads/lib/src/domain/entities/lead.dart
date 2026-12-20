@@ -13,7 +13,7 @@ class Lead extends Equatable {
     required this.updatedAt,
   });
 
-  final String id; // client-generated UUID
+  final String id;
   final String name;
   final String company;
   final String phone;

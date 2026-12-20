@@ -16,7 +16,6 @@ class InMemoryTokenStore implements TokenStore {
   Future<void> clear() async => _tokens = null;
 }
 
-/// Wraps the mock adapter and counts calls to /auth/refresh.
 class CountingAdapter implements HttpClientAdapter {
   CountingAdapter(this._inner);
   final HttpClientAdapter _inner;
