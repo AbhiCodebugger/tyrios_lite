@@ -3,6 +3,9 @@ import 'package:core_network/core_network.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:dio/dio.dart';
 import 'package:feature_auth/feature_auth.dart';
+import 'package:feature_leads/feature_leads.dart';
+import 'package:field_sales/dev/dev_network.dart';
+import 'package:field_sales/dev/dev_offline_toggle.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mock_api/mock_api.dart';
@@ -11,14 +14,18 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await LocalDB.init();
   final localDb = LocalDB();
+  final leadsBox = await localDb.openBox<String>('leads');
   final tokenStore = SecureTokenStore();
   final sessionEvents = SessionEvents();
+
+  final mockAdapter = MockApiAdapter();
+  final devNetwork = DevNetwork(mockAdapter);
 
   final dio = createDio(
     baseUrl: 'https://mock_tyrios.test',
     tokenStore: tokenStore,
     sessionEvents: sessionEvents,
-    adapter: MockApiAdapter(),
+    adapter: mockAdapter,
   );
 
   final authRepository = AuthRepositoryImpl(
@@ -26,11 +33,18 @@ Future<void> main() async {
     tokenStore: tokenStore,
     clearLocalData: localDb.clearAll,
   );
+  final leadRepository = LeadRepositoryImpl(
+    remote: LeadRemoteDataSourceImpl(dio),
+    local: LeadLocalDataSource(leadsBox),
+    session: TokenSessionProvider(tokenStore),
+  );
   runApp(
     App(
       dio: dio,
       authRepository: authRepository,
       sessionExpired: sessionEvents.expired,
+      devNetwork: devNetwork,
+      leadRepository: leadRepository,
     ),
   );
 }
@@ -41,15 +55,19 @@ class App extends StatelessWidget {
     required this.dio,
     required this.authRepository,
     required this.sessionExpired,
+    required this.devNetwork,
+    required this.leadRepository,
   });
 
   final Dio dio;
   final AuthRepository authRepository;
+  final LeadRepository leadRepository;
+  final DevNetwork devNetwork;
   final Stream<void> sessionExpired;
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
+    return BlocProvider<AuthCubit>(
       create: (_) => AuthCubit(
         authRepository: authRepository,
         sessionExpired: sessionExpired,
@@ -62,72 +80,25 @@ class App extends StatelessWidget {
             AuthInitial() => const Scaffold(
               body: Center(child: CircularProgressIndicator()),
             ),
-            AuthSuccess(:final session) => HomePlaceholder(
-              session: session,
-              dio: dio,
+            AuthSuccess(:final session) => BlocProvider(
+              key: ValueKey(session.email),
+              create: (_) => LeadListBloc(
+                repository: leadRepository,
+                connectivity: devNetwork.connectivity,
+              )..add(const LeadListStarted()),
+              child: LeadListPage(
+                appBarActions: [
+                  DevOfflineToggle(network: devNetwork),
+                  IconButton(
+                    tooltip: 'Log Out',
+                    icon: const Icon(Icons.logout),
+                    onPressed: () => context.read<AuthCubit>().logout(),
+                  ),
+                ],
+              ),
             ),
             AuthLoading() || UnAuthenticated() => const LoginPage(),
           },
-        ),
-      ),
-    );
-  }
-}
-
-class HomePlaceholder extends StatefulWidget {
-  const HomePlaceholder({super.key, required this.session, required this.dio});
-
-  final UserSession session;
-  final Dio dio;
-
-  @override
-  State<HomePlaceholder> createState() => _HomePlaceholderState();
-}
-
-class _HomePlaceholderState extends State<HomePlaceholder> {
-  String _result = 'Tap the button to call GET /leads';
-
-  Future<void> _callLeads() async {
-    setState(() => _result = 'Loading...');
-    final result = await apiCall(
-      () => widget.dio.get<Map<String, dynamic>>('/leads'),
-    );
-    if (!mounted) return;
-    setState(() {
-      _result = result.fold(
-        (failure) => 'Failed: ${failure.runtimeType} - ${failure.message}',
-        (res) => 'OK: ${(res.data!['items'] as List).length} leads on page 1',
-      );
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Home (temporary)'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () => context.read<AuthCubit>().logout(),
-          ),
-        ],
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Signed in as ${widget.session.email}'),
-            Text('Role: ${widget.session.role.name}'),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _callLeads,
-              child: const Text('Call /leads'),
-            ),
-            const SizedBox(height: 16),
-            Text(_result),
-          ],
         ),
       ),
     );

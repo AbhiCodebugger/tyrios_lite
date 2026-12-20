@@ -18,10 +18,7 @@ class LeadRemoteDataSourceImpl implements LeadRemoteDataSource {
     final q = query?.trim();
     final response = await _dio.get<Map<String, dynamic>>(
       '/leads',
-      queryParameters: {
-        'page': page,
-        if (q != null && q.isNotEmpty) 'query': q,
-      },
+      queryParameters: {'page': page, if (q != null && q.isNotEmpty) 'q': q},
     );
     final data = response.data!;
     return LeadPage(

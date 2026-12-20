@@ -5,7 +5,7 @@ abstract interface class SessionProvider {
 }
 
 class TokenSessionProvider implements SessionProvider {
-  const TokenSessionProvider({required this._tokenStore});
+  const TokenSessionProvider(this._tokenStore);
 
   final TokenStore _tokenStore;
 

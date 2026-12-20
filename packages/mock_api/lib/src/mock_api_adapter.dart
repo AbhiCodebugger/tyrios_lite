@@ -9,17 +9,26 @@ class MockApiAdapter implements HttpClientAdapter {
 
   final MockServer _server;
 
+  bool offline = false;
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
+    if (offline) {
+      throw DioException(
+        requestOptions: options,
+        type: DioExceptionType.connectionError,
+        error: 'Simulated Offline',
+      );
+    }
     final response = await _server.handleReq(
       MockRequest(
         method: options.method,
         path: options.path,
-        query: options.queryParameters,
+        query: _query(options),
         headers: {
           for (final e in options.headers.entries)
             e.key.toLowerCase(): '${e.value}',
@@ -53,6 +62,11 @@ class MockApiAdapter implements HttpClientAdapter {
     final data = options.data;
     return data is Map<String, dynamic> ? data : null;
   }
+
+  Map<String, String> _query(RequestOptions options) => {
+    ...Uri.splitQueryString(options.uri.query),
+    for (final e in options.queryParameters.entries) e.key: '${e.value}',
+  };
 
   @override
   void close({bool force = false}) {}
