@@ -10,6 +10,8 @@ environment:
 resolution: workspace
 
 dependencies:
+  dio: ^5.11.1
+  core_common: any
   flutter:
     sdk: flutter
 
@@ -17,6 +19,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  mock_api: any
+  
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
