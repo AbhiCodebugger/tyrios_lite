@@ -63,19 +63,26 @@ DioException offlineError() => DioException(
 void main() {
   late Directory dir;
   late Box<String> box;
+  late Box<String> pendingBox;
   late FakeRemote remote;
   late LeadLocalDataSource local;
 
-  LeadRepositoryImpl repo({UserRole role = UserRole.rep}) => LeadRepositoryImpl(
-    remote: remote,
-    local: local,
-    session: FakeSession(UserSession(email: 'rep1@tyrios.test', role: role)),
-  );
+  LeadRepositoryImpl repo({UserRole role = UserRole.rep}) {
+    final queue = PendingOperationQueue(pendingBox);
+    return LeadRepositoryImpl(
+      remote: remote,
+      local: local,
+      queue: queue,
+      sync: LeadSyncService(remote: remote, local: local, queue: queue),
+      session: FakeSession(UserSession(email: 'rep1@tyrios.test', role: role)),
+    );
+  }
 
   setUp(() async {
     dir = await Directory.systemTemp.createTemp('leads_hive_test');
     Hive.init(dir.path);
     box = await Hive.openBox<String>('leads');
+    pendingBox = await Hive.openBox<String>('pending_ops');
     local = LeadLocalDataSource(box);
     remote = FakeRemote();
   });

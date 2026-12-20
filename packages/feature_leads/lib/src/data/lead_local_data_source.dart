@@ -23,6 +23,8 @@ class LeadLocalDataSource {
     return raw == null ? null : _decode(raw);
   }
 
+  Future<void> remove(String id) => _box.delete(id);
+
   List<Lead> all() => _box.values.map(_decode).toList();
 
   LeadPage querypage({

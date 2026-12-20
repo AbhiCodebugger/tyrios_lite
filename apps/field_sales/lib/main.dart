@@ -28,14 +28,28 @@ Future<void> main() async {
     adapter: mockAdapter,
   );
 
+  final pendingBox = await localDb.openBox<String>(
+    'pending_ops',
+  ); // via LocalDb, so logout wipes it
+  final leadLocal = LeadLocalDataSource(leadsBox);
+  final leadRemote = LeadRemoteDataSourceImpl(dio);
+  final queue = PendingOperationQueue(pendingBox);
+  final syncService = LeadSyncService(
+    remote: leadRemote,
+    local: leadLocal,
+    queue: queue,
+  );
+
   final authRepository = AuthRepositoryImpl(
     dio: dio,
     tokenStore: tokenStore,
     clearLocalData: localDb.clearAll,
   );
   final leadRepository = LeadRepositoryImpl(
-    remote: LeadRemoteDataSourceImpl(dio),
-    local: LeadLocalDataSource(leadsBox),
+    remote: leadRemote,
+    local: leadLocal,
+    queue: queue,
+    sync: syncService,
     session: TokenSessionProvider(tokenStore),
   );
   runApp(

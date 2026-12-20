@@ -11,3 +11,6 @@ export 'src/presentation/lead_list_bloc.dart';
 export 'src/presentation/lead_list_event.dart';
 export 'src/presentation/lead_list_page.dart';
 export 'src/presentation/lead_list_state.dart';
+export 'src/data/lead_sync_service.dart';
+export 'src/data/pending_operation_queue.dart';
+export 'src/data/sync_event.dart';
