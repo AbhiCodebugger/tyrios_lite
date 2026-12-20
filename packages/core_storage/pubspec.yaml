@@ -12,6 +12,10 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
+  flutter_secure_storage: ^11.2.0
+  hive_ce: ^2.25.1
+  hive_ce_flutter: ^2.6.2
+  core_common: any
 
 dev_dependencies:
   flutter_test:

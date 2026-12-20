@@ -10,6 +10,7 @@ workspace:
   - packages/feature_leads
   - packages/core_common
   - packages/mock_api
+  - packages/feature_auth
 
 dev_dependencies:
   melos: ^8.11.1

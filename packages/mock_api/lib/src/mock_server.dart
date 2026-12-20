@@ -68,7 +68,7 @@ class MockServer {
   final Random _random;
   final DateTime Function() _now;
   final Map<String, Map<String, dynamic>> _leads = {};
-  final Map<String, String> _refreshTokens = {};
+  final Set<String> _usedRefreshTokens = <String>{};
 
   Future<MockResponse> handleReq(MockRequest req) async {
     await _simulateLatency();
@@ -120,11 +120,19 @@ class MockServer {
   }
 
   MockResponse _refresh(MockRequest req) {
-    // remove() = single use. A second concurrent refresh with the same
-    // token gets a 401, which exposes a missing single-flight guard.
-    final email = _refreshTokens.remove(req.body?['refreshToken']);
-    if (email == null) return _error(401, 'Invalid refresh token');
+    final token = req.body?['refreshToken'];
+    final email = token is String ? _emailFromRefreshToken(token) : null;
+
+    if (email == null || !_usedRefreshTokens.add(token as String)) {
+      return _error(401, 'Invalid refresh token');
+    }
     return MockResponse(200, _issueTokens(email, _users[email]!));
+  }
+
+  String? _emailFromRefreshToken(String token) {
+    final parts = token.split('|');
+    if (parts.length != 3 || parts[0] != 'rt') return null;
+    return _users.containsKey(parts[1]) ? parts[1] : null;
   }
 
   Map<String, dynamic> _issueTokens(String email, String role) {
@@ -134,8 +142,7 @@ class MockServer {
       expiresAt: _now().add(_config.accessTokenTtl),
     );
     final refresh =
-        'rt_${_random.nextInt(0x7fffffff)}_${_now().microsecondsSinceEpoch}';
-    _refreshTokens[refresh] = email;
+        'rt|$email|${_random.nextInt(0x7fffffff)}_${_now().microsecondsSinceEpoch}';
     return {'accessToken': access, 'refreshToken': refresh};
   }
 
