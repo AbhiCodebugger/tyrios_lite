@@ -5,7 +5,6 @@ abstract interface class LeadRepository {
   Future<Either<Failure, LeadPage>> getLeads({
     required int page,
     String? query,
-    bool forceRefresh = false,
   });
 
   Future<Either<Failure, Lead>> createLead(Lead lead);

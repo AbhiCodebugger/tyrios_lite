@@ -4,3 +4,6 @@ export 'src/domain/entities/lead_status.dart';
 export 'src/domain/validators/lead_validators.dart';
 export 'src/domain/policies/lead_permission_policy.dart';
 export 'src/domain/repositories/lead_repository.dart';
+export 'src/data/lead_local_data_source.dart';
+export 'src/data/lead_remote_data_source.dart';
+export 'src/data/lead_repository_impl.dart';

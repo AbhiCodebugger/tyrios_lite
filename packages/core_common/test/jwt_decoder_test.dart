@@ -1,8 +1,6 @@
 import 'dart:convert';
 
 import 'package:core_common/core_common.dart';
-import 'package:core_common/src/jwt_decoder.dart';
-import 'package:core_common/src/user_session.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 String _token(Map<String, dynamic> payload) {
