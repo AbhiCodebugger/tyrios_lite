@@ -29,6 +29,23 @@ android {
         versionName = flutter.versionName
     }
 
+    buildFeatures {
+        resValues = true
+    }
+
+    flavorDimensions += "env"
+    productFlavors {
+        create("dev"){
+            dimension = "env"
+            applicationIdSuffix = ".dev"
+            resValue("string", "app_name", "TYRIOS Dev")
+        }
+        create("prod"){
+            dimension = "env"
+            resValue("string", "app_name", "TYRIOS Sales")
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

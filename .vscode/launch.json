@@ -1,153 +1,21 @@
 {
-    // Use IntelliSense to learn about possible attributes.
-    // Hover to view descriptions of existing attributes.
-    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
-        {
-            "name": "tyrios",
-            "request": "launch",
-            "type": "dart"
-        },
-        {
-            "name": "field_sales",
-            "cwd": "apps/field_sales",
-            "request": "launch",
-            "type": "dart"
-        },
-        {
-            "name": "field_sales (profile mode)",
-            "cwd": "apps/field_sales",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "profile"
-        },
-        {
-            "name": "field_sales (release mode)",
-            "cwd": "apps/field_sales",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "release"
-        },
-        {
-            "name": "core_common",
-            "cwd": "packages/core_common",
-            "request": "launch",
-            "type": "dart"
-        },
-        {
-            "name": "core_common (profile mode)",
-            "cwd": "packages/core_common",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "profile"
-        },
-        {
-            "name": "core_common (release mode)",
-            "cwd": "packages/core_common",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "release"
-        },
-        {
-            "name": "core_network",
-            "cwd": "packages/core_network",
-            "request": "launch",
-            "type": "dart"
-        },
-        {
-            "name": "core_network (profile mode)",
-            "cwd": "packages/core_network",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "profile"
-        },
-        {
-            "name": "core_network (release mode)",
-            "cwd": "packages/core_network",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "release"
-        },
-        {
-            "name": "core_storage",
-            "cwd": "packages/core_storage",
-            "request": "launch",
-            "type": "dart"
-        },
-        {
-            "name": "core_storage (profile mode)",
-            "cwd": "packages/core_storage",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "profile"
-        },
-        {
-            "name": "core_storage (release mode)",
-            "cwd": "packages/core_storage",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "release"
-        },
-        {
-            "name": "feature_auth",
-            "cwd": "packages/feature_auth",
-            "request": "launch",
-            "type": "dart"
-        },
-        {
-            "name": "feature_auth (profile mode)",
-            "cwd": "packages/feature_auth",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "profile"
-        },
-        {
-            "name": "feature_auth (release mode)",
-            "cwd": "packages/feature_auth",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "release"
-        },
-        {
-            "name": "feature_leads",
-            "cwd": "packages/feature_leads",
-            "request": "launch",
-            "type": "dart"
-        },
-        {
-            "name": "feature_leads (profile mode)",
-            "cwd": "packages/feature_leads",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "profile"
-        },
-        {
-            "name": "feature_leads (release mode)",
-            "cwd": "packages/feature_leads",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "release"
-        },
-        {
-            "name": "mock_api",
-            "cwd": "packages/mock_api",
-            "request": "launch",
-            "type": "dart"
-        },
-        {
-            "name": "mock_api (profile mode)",
-            "cwd": "packages/mock_api",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "profile"
-        },
-        {
-            "name": "mock_api (release mode)",
-            "cwd": "packages/mock_api",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "release"
-        }
+      {
+        "name": "field_sales (dev)",
+        "cwd": "apps/field_sales",
+        "request": "launch",
+        "type": "dart",
+        "program": "lib/main_dev.dart",
+        "args": ["--flavor", "dev"]
+      },
+      {
+        "name": "field_sales (prod)",
+        "cwd": "apps/field_sales",
+        "request": "launch",
+        "type": "dart",
+        "program": "lib/main_prod.dart",
+        "args": ["--flavor", "prod"]
+      }
     ]
-}
+  }

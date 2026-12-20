@@ -253,6 +253,7 @@ class _LeadTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = lead.name.trim();
     return ListTile(
+      onTap: onTap,
       leading: CircleAvatar(
         child: Text(name.isEmpty ? '?' : name[0].toUpperCase()),
       ),

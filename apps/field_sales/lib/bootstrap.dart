@@ -4,13 +4,14 @@ import 'package:core_storage/core_storage.dart';
 import 'package:dio/dio.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_leads/feature_leads.dart';
+import 'package:field_sales/config/app_config.dart';
 import 'package:field_sales/dev/dev_network.dart';
 import 'package:field_sales/dev/dev_offline_toggle.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mock_api/mock_api.dart';
 
-Future<void> main() async {
+Future<void> bootstrap(AppConfig config) async {
   WidgetsFlutterBinding.ensureInitialized();
   await LocalDB.init();
 
@@ -28,7 +29,7 @@ Future<void> main() async {
   );
 
   final dio = createDio(
-    baseUrl: 'https://mock.tyrios.test',
+    baseUrl: config.baseUrl,
     tokenStore: tokenStore,
     sessionEvents: sessionEvents,
     adapter: mockAdapter,
@@ -75,7 +76,7 @@ Future<void> main() async {
 
   runApp(
     App(
-      dio: dio,
+      config: config,
       authRepository: authRepository,
       leadRepository: leadRepository,
       devNetwork: devNetwork,
@@ -88,15 +89,14 @@ Future<void> main() async {
 class App extends StatelessWidget {
   const App({
     super.key,
-    required this.dio,
+    required this.config,
     required this.authRepository,
     required this.sessionExpired,
     required this.devNetwork,
     required this.leadRepository,
     required this.messengerKey,
   });
-
-  final Dio dio;
+  final AppConfig config;
   final AuthRepository authRepository;
   final LeadRepository leadRepository;
   final DevNetwork devNetwork;
@@ -113,7 +113,7 @@ class App extends StatelessWidget {
           sessionExpired: sessionExpired,
         )..start(),
         child: MaterialApp(
-          title: 'TYRIOS Field Sales',
+          title: config.appName,
           theme: ThemeData(useMaterial3: true),
           home: BlocBuilder<AuthCubit, AuthState>(
             builder: (context, state) => switch (state) {
@@ -129,7 +129,8 @@ class App extends StatelessWidget {
                 child: LeadListPage(
                   session: session,
                   appBarActions: [
-                    DevOfflineToggle(network: devNetwork),
+                    if (config.showDevTools)
+                      DevOfflineToggle(network: devNetwork),
                     IconButton(
                       tooltip: 'Log Out',
                       icon: const Icon(Icons.logout),
