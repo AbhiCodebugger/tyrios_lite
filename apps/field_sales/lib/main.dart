@@ -13,24 +13,33 @@ import 'package:mock_api/mock_api.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await LocalDB.init();
+
   final localDb = LocalDB();
   final leadsBox = await localDb.openBox<String>('leads');
+  final pendingBox = await localDb.openBox<String>('pending_ops');
   final tokenStore = SecureTokenStore();
   final sessionEvents = SessionEvents();
 
+  // Step 8 (flavours) will choose the base URL and adapter per flavour.
   final mockAdapter = MockApiAdapter();
-  final devNetwork = DevNetwork(mockAdapter);
+  final devNetwork = DevNetwork(
+    adapter: mockAdapter,
+    real: ConnectivityPlusMonitor(),
+  );
 
   final dio = createDio(
-    baseUrl: 'https://mock_tyrios.test',
+    baseUrl: 'https://mock.tyrios.test',
     tokenStore: tokenStore,
     sessionEvents: sessionEvents,
     adapter: mockAdapter,
   );
 
-  final pendingBox = await localDb.openBox<String>(
-    'pending_ops',
-  ); // via LocalDb, so logout wipes it
+  final authRepository = AuthRepositoryImpl(
+    dio: dio,
+    tokenStore: tokenStore,
+    clearLocalData: localDb.clearAll,
+  );
+
   final leadLocal = LeadLocalDataSource(leadsBox);
   final leadRemote = LeadRemoteDataSourceImpl(dio);
   final queue = PendingOperationQueue(pendingBox);
@@ -39,12 +48,6 @@ Future<void> main() async {
     local: leadLocal,
     queue: queue,
   );
-
-  final authRepository = AuthRepositoryImpl(
-    dio: dio,
-    tokenStore: tokenStore,
-    clearLocalData: localDb.clearAll,
-  );
   final leadRepository = LeadRepositoryImpl(
     remote: leadRemote,
     local: leadLocal,
@@ -52,13 +55,32 @@ Future<void> main() async {
     sync: syncService,
     session: TokenSessionProvider(tokenStore),
   );
+
+  // Sync at start and whenever the network comes back.
+  SyncTrigger(connectivity: devNetwork, sync: syncService.sync).start();
+
+  // Tell the user when a sync ended in a conflict or a rejection.
+  final messengerKey = GlobalKey<ScaffoldMessengerState>();
+  syncService.events.listen((event) {
+    final text = switch (event) {
+      SyncConflict() =>
+        'A lead was updated elsewhere. The latest server version was kept.',
+      SyncRejected(:final failure) =>
+        'A change could not be saved: ${failure.message}',
+    };
+    messengerKey.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+  });
+
   runApp(
     App(
       dio: dio,
       authRepository: authRepository,
-      sessionExpired: sessionEvents.expired,
-      devNetwork: devNetwork,
       leadRepository: leadRepository,
+      devNetwork: devNetwork,
+      messengerKey: messengerKey,
+      sessionExpired: sessionEvents.expired,
     ),
   );
 }
@@ -71,6 +93,7 @@ class App extends StatelessWidget {
     required this.sessionExpired,
     required this.devNetwork,
     required this.leadRepository,
+    required this.messengerKey,
   });
 
   final Dio dio;
@@ -78,6 +101,7 @@ class App extends StatelessWidget {
   final LeadRepository leadRepository;
   final DevNetwork devNetwork;
   final Stream<void> sessionExpired;
+  final GlobalKey<ScaffoldMessengerState> messengerKey;
 
   @override
   Widget build(BuildContext context) {
@@ -98,7 +122,7 @@ class App extends StatelessWidget {
               key: ValueKey(session.email),
               create: (_) => LeadListBloc(
                 repository: leadRepository,
-                connectivity: devNetwork.connectivity,
+                connectivity: devNetwork,
               )..add(const LeadListStarted()),
               child: LeadListPage(
                 appBarActions: [

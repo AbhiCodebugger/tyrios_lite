@@ -13,8 +13,8 @@ class DevOfflineToggle extends StatelessWidget {
       listenable: network,
       builder: (context, _) => IconButton(
         tooltip: 'Simulate offline (dev only)',
-        icon: Icon(network.isOffline ? Icons.wifi_off : Icons.wifi),
-        onPressed: () => network.setOffline(!network.isOffline),
+        icon: Icon(network.forcedOffline ? Icons.wifi_off : Icons.wifi),
+        onPressed: () => network.setForcedOffline(!network.forcedOffline),
       ),
     );
   }
