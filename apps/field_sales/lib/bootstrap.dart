@@ -1,4 +1,5 @@
 import 'package:core_common/core_common.dart';
+import 'package:core_ui/core_ui.dart';
 import 'package:core_network/core_network.dart';
 import 'package:core_storage/core_storage.dart';
 import 'package:feature_auth/feature_auth.dart';
@@ -109,7 +110,7 @@ class App extends StatelessWidget {
         )..start(),
         child: MaterialApp(
           title: config.appName,
-          theme: ThemeData(useMaterial3: true),
+          theme: TyriosTheme.light(),
           home: BlocBuilder<AuthCubit, AuthState>(
             builder: (context, state) => switch (state) {
               AuthInitial() => const Scaffold(
@@ -126,9 +127,9 @@ class App extends StatelessWidget {
                   appBarActions: [
                     if (config.showDevTools)
                       DevOfflineToggle(network: devNetwork),
-                    IconButton(
-                      tooltip: 'Log Out',
-                      icon: const Icon(Icons.logout),
+                    TyriosIconButton(
+                      tooltip: 'Sign out',
+                      icon: Icons.logout,
                       onPressed: () => context.read<AuthCubit>().logout(),
                     ),
                   ],

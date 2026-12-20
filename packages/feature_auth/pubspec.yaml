@@ -11,6 +11,7 @@ resolution: workspace
 
 dependencies:
   core_common: any
+  core_ui: any
   core_network: any
   dio: ^5.11.1
   equatable: ^2.1.0

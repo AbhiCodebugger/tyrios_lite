@@ -1,3 +1,4 @@
+import 'package:core_ui/core_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'dev_network.dart';
@@ -11,9 +12,9 @@ class DevOfflineToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: network,
-      builder: (context, _) => IconButton(
+      builder: (context, _) => TyriosIconButton(
         tooltip: 'Simulate offline (dev only)',
-        icon: Icon(network.forcedOffline ? Icons.wifi_off : Icons.wifi),
+        icon: network.forcedOffline ? Icons.wifi_off : Icons.wifi,
         onPressed: () => network.setForcedOffline(!network.forcedOffline),
       ),
     );

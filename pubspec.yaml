@@ -7,6 +7,7 @@ workspace:
   - apps/field_sales
   - packages/core_network
   - packages/core_storage
+  - packages/core_ui
   - packages/feature_leads
   - packages/core_common
   - packages/mock_api

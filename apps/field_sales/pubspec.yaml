@@ -13,6 +13,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
+  core_ui: any
   feature_leads: any
   core_network: any
   core_storage: any
