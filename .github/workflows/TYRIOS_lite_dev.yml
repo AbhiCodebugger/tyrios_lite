@@ -39,7 +39,7 @@ jobs:
         with:
           distribution: temurin
           jav-version: '17'
-      - uses: subsito/flutter-action@v2
+      - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
