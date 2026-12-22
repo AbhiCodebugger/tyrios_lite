@@ -30,7 +30,7 @@ abstract final class LeadValidators {
     final v = value?.trim() ?? '';
     if (v.isEmpty) return 'Phone is required';
     if (!_indianMobilePattern.hasMatch(normalizePhone(v))) {
-      return 'Enter a valid 10-digit mobile number';
+      return 'Enter a valid 10-digit Indian mobile number';
     }
     return null;
   }

@@ -1,4 +1,5 @@
 import 'package:core_common/core_common.dart';
+import 'package:core_ui/core_ui.dart';
 import 'package:feature_leads/feature_leads.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -32,6 +33,7 @@ void main() {
       RepositoryProvider<LeadRepository>.value(
         value: repo,
         child: MaterialApp(
+          theme: TyriosTheme.light(),
           home: Builder(
             builder: (context) => Scaffold(
               body: Center(
@@ -57,7 +59,7 @@ void main() {
       (tester) async {
     await openForm(tester);
 
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('Save Lead'));
     await tester.pump();
 
     expect(find.text('Name is required'), findsOneWidget);
@@ -75,7 +77,7 @@ void main() {
     await tester.enterText(fields.at(0), 'Asha Rao');
     await tester.enterText(fields.at(1), 'Acme');
     await tester.enterText(fields.at(2), '12345');
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('Save Lead'));
     await tester.pump();
 
     expect(find.text('Enter a valid 10-digit Indian mobile number'),
@@ -83,7 +85,7 @@ void main() {
     verifyNever(() => repo.createLead(any()));
 
     await tester.enterText(fields.at(2), '+91 98765-43210');
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('Save Lead'));
     await tester.pumpAndSettle();
 
     verify(() => repo.createLead(any())).called(1);
